@@ -28,7 +28,41 @@ for file in .zshrc .zshenv .zprofile .gitconfig .config; do
 done
 
 echo "=== Homebrew Packages ==="
+
+brew_bin=""
+
 if command -v brew >/dev/null 2>&1; then
-    brew leaves
-    brew list --cask
+  brew_bin=$(command -v brew)
+else
+  for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$candidate" ]; then
+      brew_bin="$candidate"
+      break
+    fi
+  done
 fi
+
+if [ -n "$brew_bin" ]; then
+  echo "Homebrew executable: $brew_bin"
+  "$brew_bin" --version
+  "$brew_bin" leaves
+  "$brew_bin" list --cask
+else
+  echo "Homebrew not found"
+fi
+
+echo "=== Known Installation Paths ==="
+
+for path in \
+  /nix \
+  /nix/var/nix/profiles/default/bin/nix \
+  "$HOME/.nix-profile/bin/nix" \
+  /usr/local/bin/brew \
+  /opt/homebrew/bin/brew
+do
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    printf 'FOUND: %s\n' "$path"
+  else
+    printf 'ABSENT: %s\n' "$path"
+  fi
+done
