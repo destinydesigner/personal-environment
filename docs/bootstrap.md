@@ -178,3 +178,33 @@ Automation establishes capabilities.
 Humans establish identity, intent, and authority.
 
 A reproducible environment must preserve human control, not eliminate it.
+
+## 13. Convergence Model
+
+Bootstrap is not merely an installation procedure. It is a constrained state convergence mechanism.
+
+Given a supported initial environment, Bootstrap should converge its managed state toward the declaratively defined desired state while preserving unmanaged resources and respecting human authority.
+
+A greenfield deployment is a special case of brownfield deployment.
+
+### Required Properties
+
+- Convergence
+- Idempotency
+- Non-destructiveness
+- Resumability
+- Drift correction
+- Fail-closed behavior
+- Portability
+
+### Experimental Environment
+
+An existing Mac mini without Nix management will serve as the initial brownfield deployment target.
+
+The MacBook Pro remains the stable reference environment.
+
+The Mac mini must not be reset or artificially cleaned before the experiment. Its existing state is part of the test input.
+
+Bootstrap must distinguish between managed state, unmanaged state, and state requiring explicit human intervention.
+
+Successful convergence must be verified through observable postconditions rather than installation exit codes alone.
