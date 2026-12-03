@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, runtime, ... }:
 
 let
   ollama = {
@@ -7,63 +7,72 @@ let
     model = "qwen3.8:27b";
   };
 in
-  {
-    home.packages = with pkgs; [
+{
+
+  home.packages =
+    (with pkgs; [
       zellij
       btop
       fd
       ripgrep
       tree
+    ])
+    ++ builtins.filter (package: package != null) [
+      (runtime.preferNative pkgs.vim)
     ];
 
-    programs.aichat = {
-      enable = true;
+  home.file.".vimrc".text = ''
+    syntax on
+    filetype plugin indent on
+    set number
+    set background=dark
 
-      settings = {
-        model = "ollama:${ollama.model}";
+    set expandtab
+    set tabstop=2
+    set shiftwidth=2
+    set softtabstop=2
+  '';
 
-        clients = [
-          {
-            type = "openai-compatible";
-            name = "ollama";
-            api_base = "http://${ollama.host}:${toString ollama.port}/v1";
+  programs.aichat = {
+    enable = true;
 
-            models = [
-              {
-                name = ollama.model;
-              }
-            ];
-            patch = {
-              chat_completions = {
-                ".*" = {
-                  body = {
-                    reasoning_effort = "none";
-                  };
+    settings = {
+      model = "ollama:${ollama.model}";
+
+      clients = [
+        {
+          type = "openai-compatible";
+          name = "ollama";
+          api_base = "http://${ollama.host}:${toString ollama.port}/v1";
+
+          models = [
+            {
+              name = ollama.model;
+            }
+          ];
+          patch = {
+            chat_completions = {
+              ".*" = {
+                body = {
+                  reasoning_effort = "none";
                 };
               };
             };
-          }
-        ];
-      };
+          };
+        }
+      ];
     };
-    programs.bat = {
-      enable = true;
-    };
-    programs.vim = {
-      enable = true;
+  };
+  programs.bat = {
+    enable = true;
+  };
+  programs.git = {
+    enable = true;
+    package = runtime.preferNative pkgs.git;
 
-      extraConfig = ''
-                        syntax on
-                        filetype plugin indent on
-                        set number
-                        set background=dark
-      '';
+    settings = {
+      init.defaultBranch = "main";
+      user.useConfigOnly = true;
     };
-    programs.git = {
-      enable = true;
-      settings = {
-        init.defaultBranch = "main";
-        user.useConfigOnly = true;
-      };
-    };
-  }
+  };
+}
