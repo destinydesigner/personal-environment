@@ -10,6 +10,10 @@ in
   {
     home.packages = with pkgs; [
       zellij
+      btop
+      fd
+      ripgrep
+      tree
     ];
 
     programs.aichat = {
