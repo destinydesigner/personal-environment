@@ -84,6 +84,7 @@
             {
               home.username = username;
               home.homeDirectory = homeDirectory;
+              personal.security.enable = builtins.getEnv "PE_ENABLE_SECURITY" == "1";
             }
           ];
         };
@@ -91,7 +92,7 @@
     {
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      homeConfigurations.default = mkEnvironment {
+      homeConfigurations.${username} = mkEnvironment {
         inherit
           os
           arch

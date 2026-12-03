@@ -1,4 +1,4 @@
-{ pkgs, runtime, ... }:
+{ pkgs, lib, runtime, platform, ... }:
 
 {
 
@@ -10,6 +10,9 @@
       ripgrep
       tree
     ])
+    ++ lib.optionals (platform.isDarwin && platform.isAarch64) [
+      pkgs.macmon
+    ]
     ++ builtins.filter (package: package != null) [
       (runtime.preferNative pkgs.vim)
     ];

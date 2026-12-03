@@ -3,6 +3,7 @@
     ./modules/shell.nix
     ./modules/tools.nix
     ./modules/ssh.nix
+    ./modules/security.nix
   ];
 
   home.stateVersion = "26.11";
