@@ -149,7 +149,7 @@ ensure_flakes() {
 deploy_environment() {
   log "Building personal environment"
 
-  flake_ref="github:destinydesigner/personal-environment/feature/bootstrap"
+  flake_ref="github:destinydesigner/personal-environment/main"
   username=$(id -un)
 
   activation_path=$(nix build \

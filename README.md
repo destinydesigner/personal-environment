@@ -51,7 +51,7 @@ A declarative, reproducible, and continuously evolving personal computing enviro
 Initialize a new machine from an interactive terminal:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/destinydesigner/personal-environment/feature/bootstrap/scripts/bootstrap.sh -o /tmp/bootstrap.sh && sh /tmp/bootstrap.sh --install-nix
+curl -fsSL https://raw.githubusercontent.com/destinydesigner/personal-environment/main/scripts/bootstrap.sh -o /tmp/bootstrap.sh && sh /tmp/bootstrap.sh --install-nix
 ```
 
 Bootstrap installs Nix if authorized, enables the required experimental features, and builds and activates the personal environment.
@@ -91,7 +91,7 @@ activation_path=$(nix build \
   --impure \
   --no-link \
   --print-out-paths \
-  "github:destinydesigner/personal-environment/feature/bootstrap#homeConfigurations.$(id -un).activationPackage")
+  "github:destinydesigner/personal-environment/main#homeConfigurations.$(id -un).activationPackage")
 
 "$activation_path/activate"
 ```
