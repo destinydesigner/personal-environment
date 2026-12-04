@@ -9,7 +9,7 @@
 {
   programs.zsh = {
     enable = true;
-    package = runtime.preferNative pkgs.zsh;
+    package = runtime.policy.zsh pkgs.zsh;
 
     enableCompletion = true;
     autosuggestion.enable = true;

@@ -21,7 +21,7 @@
       pkgs.tart
     ]
     ++ builtins.filter (package: package != null) [
-      (runtime.preferNative pkgs.vim)
+      (runtime.policy.vim pkgs.vim)
     ];
 
   home.file.".vimrc".text = ''
@@ -44,7 +44,7 @@
   };
   programs.git = {
     enable = true;
-    package = runtime.preferNative pkgs.git;
+    package = runtime.policy.git pkgs.gitMinimal;
 
     settings = {
       init.defaultBranch = "main";

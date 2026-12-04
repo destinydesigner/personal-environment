@@ -1,9 +1,13 @@
-{ pkgs, runtime, ... }:
+{
+  pkgs,
+  runtime,
+  ...
+}:
 
 {
   programs.ssh = {
     enable = true;
-    package = runtime.preferNative pkgs.openssh;
+    package = runtime.policy.ssh pkgs.openssh;
     enableDefaultConfig = false;
     includes = [ "config.d/*" ];
   };

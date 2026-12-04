@@ -48,12 +48,19 @@
       username = builtins.getEnv "USER";
       homeDirectory = builtins.getEnv "HOME";
 
+      configHome = getEnvOr "XDG_CONFIG_HOME" "${homeDirectory}/.config";
+      configPath = "${configHome}/personal-environment/config.json";
+
+      localConfig =
+        if builtins.pathExists configPath then builtins.fromJSON (builtins.readFile configPath) else { };
+
       mkEnvironment =
         {
           os,
           arch,
           username,
           homeDirectory,
+          localConfig,
         }:
         assert builtins.elem os supportedOS;
         assert builtins.elem arch supportedArch;
@@ -62,6 +69,7 @@
 
         let
           system = mkSystem { inherit os arch; };
+
           pkgs = import nixpkgs {
             inherit system;
 
@@ -78,6 +86,7 @@
 
           runtime = import ./lib/runtime.nix {
             inherit platform;
+            policies = localConfig.runtime or { };
           };
         in
         home-manager.lib.homeManagerConfiguration {
@@ -106,6 +115,7 @@
           arch
           username
           homeDirectory
+          localConfig
           ;
       };
     };
