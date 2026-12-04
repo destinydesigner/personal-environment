@@ -16,8 +16,10 @@ A declarative, reproducible, and continuously evolving personal computing enviro
 
 | Component | Responsibility |
 |---|---|
+| Bootstrap | Environment initialization and deployment |
 | Nix Flakes | Dependency resolution and version locking |
 | Home Manager | User-level packages and configuration |
+| Runtime Policy | Native capability detection and package provisioning decisions |
 | Homebrew | Applications and tools not yet managed by Nix |
 | Human | Identity, credentials, and authorization |
 | Git | Configuration history and change tracking |
@@ -29,36 +31,109 @@ A declarative, reproducible, and continuously evolving personal computing enviro
 ├── flake.nix
 ├── flake.lock
 ├── home.nix
-└── modules/
-    ├── shell.nix
-    └── tools.nix
+├── lib/
+│   ├── platform.nix
+│   └── runtime.nix
+├── modules/
+│   ├── shell.nix
+│   ├── tools.nix
+│   ├── ssh.nix
+│   └── security.nix
+└── scripts/
+    ├── bootstrap.sh
+    └── discover.sh
 ```
 
 ## Deployment
 
-Prerequisites:
+### Bootstrap
 
-- Nix installed
-- Flakes and nix-command enabled
-- Access to this repository
-
-Build without activation:
+Initialize a new machine from an interactive terminal:
 
 ```sh
-nix build .#homeConfigurations.fangguojian.activationPackage
+curl -fsSL https://raw.githubusercontent.com/destinydesigner/personal-environment/feature/bootstrap/scripts/bootstrap.sh -o /tmp/bootstrap.sh && sh /tmp/bootstrap.sh --install-nix
+```
+
+Bootstrap installs Nix if authorized, enables the required experimental features, and builds and activates the personal environment.
+
+No preinstalled Git, Homebrew, or Home Manager is required.
+
+Bootstrap can be executed repeatedly to converge the environment toward the declared state.
+
+Omit `--install-nix` to prevent Bootstrap from installing Nix.
+
+### Direct Deployment
+
+If Nix is already installed and flakes are enabled, the environment can be deployed directly without Bootstrap.
+
+From a local repository, build without activation:
+
+```sh
+nix build --impure ".#homeConfigurations.$(id -un).activationPackage"
 ```
 
 Initial activation:
 
 ```sh
-HOME_MANAGER_BACKUP_EXT=pre-nix ./result/activate
+./result/activate
 ```
 
 Apply subsequent changes:
 
 ```sh
-home-manager switch --flake .#fangguojian
+home-manager switch --flake ".#$(id -un)" --impure
 ```
+
+Alternatively, build and activate directly from GitHub without cloning the repository:
+
+```sh
+activation_path=$(nix build \
+  --impure \
+  --no-link \
+  --print-out-paths \
+  "github:destinydesigner/personal-environment/feature/bootstrap#homeConfigurations.$(id -un).activationPackage")
+
+"$activation_path/activate"
+```
+
+Both deployment methods use the same declarative configuration and Runtime Policy.
+
+## Runtime Policy
+
+Native first, Nix fallback.
+
+For tools with a Runtime Policy, native availability is evaluated at deployment time. Nix provides the corresponding package when the native implementation is absent.
+
+Runtime policies can be explicitly overridden through a local configuration file:
+
+```text
+${XDG_CONFIG_HOME:-$HOME/.config}/personal-environment/config.json
+```
+
+Example:
+
+```json
+{
+  "runtime": {
+    "git": "nix"
+  }
+}
+```
+
+Supported policies:
+
+| Policy | Behavior |
+|---|---|
+| `auto` | Prefer native when present, otherwise use Nix |
+| `nix` | Always use the Nix-provided package |
+
+The default policy is `auto`. No local configuration file is required.
+
+Currently managed runtime policies: `git`, `zsh`, `ssh`, and `vim`.
+
+The local configuration expresses user intent, not discovered machine state. It is not managed by Home Manager.
+
+Native presence detection does not guarantee executable health.
 
 ## Manual Initialization
 
@@ -84,7 +159,7 @@ Authentication and service authorization must be performed explicitly by the use
 
 ```sh
 nix flake update
-home-manager build --flake .#fangguojian
+home-manager build --flake ".#$(id -un)" --impure
 ```
 
 Review and validate changes before activation.
@@ -101,12 +176,22 @@ To restore a previous generation, execute its activation script.
 
 ## Current Scope
 
+- Environment initialization and deployment
+- Runtime capability detection and package provisioning
 - Shell and terminal interaction
 - Command-line utilities
 - Source code editing and inspection
 - Version control
 - Persistent interactive sessions
 - Local LLM integration
+
+## Platform Validation
+
+| Platform | Status |
+|---|---|
+| macOS (Apple Silicon) | Bootstrap and direct deployment verified |
+| Linux (aarch64) | Not yet verified |
+| Linux (x86_64) | Not yet verified |
 
 ## Philosophy
 
