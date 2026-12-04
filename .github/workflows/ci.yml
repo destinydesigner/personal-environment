@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate (${{ matrix.system }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: aarch64-darwin
+            runner: macos-26
+
+          - system: aarch64-linux
+            runner: ubuntu-24.04-arm
+
+          - system: x86_64-linux
+            runner: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v21
+        with:
+          determinate: false
+
+      - name: Validate platform
+        run: |
+          actual=$(nix eval --impure --raw --expr builtins.currentSystem)
+          test "$actual" = "${{ matrix.system }}"
+
+      - name: Validate shell syntax
+        run: |
+          for script in scripts/*.sh; do
+            sh -n "$script"
+          done
+
+      - name: Validate Nix formatting
+        run: |
+          nix fmt
+          git diff --exit-code
+
+      - name: Test runtime policies
+        run: |
+          nix eval --impure --file tests/runtime.nix
+
+      - name: Build personal environment
+        run: |
+          nix build \
+            --impure \
+            --no-link \
+            --no-update-lock-file \
+            ".#homeConfigurations.$(id -un).activationPackage"
