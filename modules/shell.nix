@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   runtime,
   platform,
@@ -14,6 +15,12 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     oh-my-zsh.enable = false;
+
+    envExtra = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      if [ -r /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+        . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+      fi
+    '';
 
     initContent = ''
       typeset -U path
