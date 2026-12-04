@@ -104,6 +104,48 @@ ensure_nix() {
   log "Nix is ready"
 }
 
+flakes_enabled() {
+  features=$(
+    nix --extra-experimental-features nix-command config show |
+      sed -n 's/^experimental-features = //p'
+  )
+
+  case " $features " in
+    *" flakes "*) ;;
+    *) return 1 ;;
+  esac
+
+  # Verify without temporary feature overrides.
+  nix config show >/dev/null 2>&1
+}
+
+ensure_flakes() {
+  log "Checking Nix experimental features"
+
+  if flakes_enabled; then
+    log "Nix command and flakes are already enabled"
+    return 0
+  fi
+
+  config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/nix"
+  config_file="$config_dir/nix.conf"
+
+  if [ -L "$config_file" ]; then
+    fail "Nix configuration is a symbolic link: $config_file"
+  fi
+
+  mkdir -p "$config_dir"
+
+  log "Enabling nix-command and flakes in $config_file"
+
+  printf '\nextra-experimental-features = nix-command flakes\nmax-jobs = auto\n' \
+    >> "$config_file"
+
+  flakes_enabled || fail "Failed to enable experimental features"
+
+  log "Nix command and flakes are ready"
+}
+
 main() {
   allow_install_nix=no
 
@@ -116,6 +158,7 @@ main() {
 
   detect_platform
   ensure_nix
+  ensure_flakes
 }
 
 main "$@"
