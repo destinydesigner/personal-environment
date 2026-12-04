@@ -18,6 +18,7 @@
     ])
     ++ lib.optionals (platform.isDarwin && platform.isAarch64) [
       pkgs.macmon
+      pkgs.tart
     ]
     ++ builtins.filter (package: package != null) [
       (runtime.preferNative pkgs.vim)

@@ -62,7 +62,15 @@
 
         let
           system = mkSystem { inherit os arch; };
-          pkgs = nixpkgs.legacyPackages.${system};
+          pkgs = import nixpkgs {
+            inherit system;
+
+            config.allowUnfreePredicate =
+              pkg:
+              builtins.elem (lib.getName pkg) [
+                "tart"
+              ];
+          };
 
           platform = import ./lib/platform.nix {
             hostPlatform = pkgs.stdenv.hostPlatform;
