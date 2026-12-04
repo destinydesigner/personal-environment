@@ -146,6 +146,25 @@ ensure_flakes() {
   log "Nix command and flakes are ready"
 }
 
+deploy_environment() {
+  log "Building personal environment"
+
+  flake_ref="github:destinydesigner/personal-environment/feature/bootstrap"
+  username=$(id -un)
+
+  activation_path=$(nix build \
+    --impure \
+    --no-link \
+    --print-out-paths \
+    "${flake_ref}#homeConfigurations.${username}.activationPackage")
+
+  log "Activating personal environment"
+
+  "$activation_path/activate"
+
+  log "Personal environment is ready"
+}
+
 main() {
   allow_install_nix=no
 
@@ -159,6 +178,7 @@ main() {
   detect_platform
   ensure_nix
   ensure_flakes
+  deploy_environment
 }
 
 main "$@"
