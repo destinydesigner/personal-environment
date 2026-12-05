@@ -7,6 +7,10 @@
 }:
 
 {
+  home.sessionPath = [
+    "${config.home.homeDirectory}/.local/bin"
+  ];
+
   programs.zsh = {
     enable = true;
     package = runtime.policy.zsh pkgs.zsh;
