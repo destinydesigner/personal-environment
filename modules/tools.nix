@@ -13,6 +13,7 @@
       zellij
       btop
       fd
+      gh
       ripgrep
       tree
     ])
