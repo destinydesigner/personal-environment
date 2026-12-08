@@ -30,6 +30,11 @@
     initContent = ''
       typeset -U path
       path=("$HOME/.nix-profile/bin" $path)
+    ''
+    + lib.optionalString platform.isDarwin ''
+      if [[ -d /run/current-system/sw/bin ]]; then
+        path=(/run/current-system/sw/bin $path)
+      fi
     '';
 
     shellAliases = {
