@@ -44,7 +44,7 @@ jobs:
 
       - name: Validate shell syntax
         run: |
-          for script in scripts/*.sh; do
+          for script in scripts/*.sh tests/*.sh; do
             sh -n "$script"
           done
 
@@ -64,3 +64,7 @@ jobs:
             --no-link \
             --no-update-lock-file \
             ".#homeConfigurations.$(id -un).activationPackage"
+
+      - name: Test profile conflict handling
+        run: |
+          sh tests/profile-conflict.sh

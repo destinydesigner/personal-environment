@@ -38,10 +38,14 @@ A declarative, reproducible, and continuously evolving personal computing enviro
 │   ├── shell.nix
 │   ├── tools.nix
 │   ├── ssh.nix
-│   └── security.nix
-└── scripts/
-    ├── bootstrap.sh
-    └── discover.sh
+│   ├── security.nix
+│   └── profile-guard.nix
+├── scripts/
+│   ├── bootstrap.sh
+│   └── discover.sh
+└── tests/
+    ├── runtime.nix
+    └── profile-conflict.sh
 ```
 
 ## Deployment
@@ -163,6 +167,24 @@ home-manager build --flake ".#$(id -un)" --impure
 ```
 
 Review and validate changes before activation.
+
+## Activation Failures
+
+Packages installed manually with `nix profile add` can conflict with packages declared here. Activation checks for this first and aborts before changing anything.
+
+If activation reports `Activation aborted`, the current environment is intact. Remove the conflicting package named in the error, then activate again:
+
+```sh
+nix profile remove <name>
+```
+
+If commands have already disappeared from the shell, restore the previous profile. Repeat until they return. The full path works even when `PATH` is broken:
+
+```sh
+/nix/var/nix/profiles/default/bin/nix profile rollback
+```
+
+To avoid conflicts, declare long-lived tools in `modules/tools.nix` instead of using `nix profile add`.
 
 ## Rollback
 
