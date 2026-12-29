@@ -21,6 +21,7 @@
       pkgs.macmon
     ]
     ++ builtins.filter (package: package != null) [
+      (runtime.policy.python3 pkgs.python3)
       (runtime.policy.vim pkgs.vim)
     ];
 

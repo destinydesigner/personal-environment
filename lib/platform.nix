@@ -28,6 +28,18 @@ in
           "/bin/git"
         ];
 
+    python3 =
+      if isDarwin then
+        [
+          "/Library/Developer/CommandLineTools/usr/bin/python3"
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3"
+        ]
+      else
+        [
+          "/usr/bin/python3"
+          "/bin/python3"
+        ];
+
     zsh = [
       "/bin/zsh"
       "/usr/bin/zsh"

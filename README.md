@@ -129,7 +129,7 @@ Supported policies:
 
 The default policy is `auto`. No local configuration file is required.
 
-Currently managed runtime policies: `git`, `zsh`, `ssh`, and `vim`.
+Currently managed runtime policies: `git`, `python3`, `zsh`, `ssh`, and `vim`.
 
 The local configuration expresses user intent, not discovered machine state. It is not managed by Home Manager.
 
