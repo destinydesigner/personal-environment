@@ -16,6 +16,7 @@
       gh
       ripgrep
       tree
+      uv
     ])
     ++ lib.optionals (platform.isDarwin && platform.isAarch64) [
       pkgs.macmon
