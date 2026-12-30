@@ -143,6 +143,15 @@ Native presence detection does not guarantee executable health.
 
 Personal identity and credentials are intentionally excluded from declarative configuration.
 
+Git reads two global files:
+
+| File | Owner |
+|---|---|
+| `~/.config/git/config` | Declared by this repository, read-only |
+| `~/.gitconfig` | User and tools such as `git config --global`; takes precedence |
+
+Activation creates an empty `~/.gitconfig` when it is missing and never changes an existing one.
+
 Git identity must be initialized manually in `~/.gitconfig`.
 
 ```ini
@@ -158,6 +167,8 @@ git var GIT_AUTHOR_IDENT
 ```
 
 Authentication and service authorization must be performed explicitly by the user.
+
+For GitHub, run `gh auth login`. Git over HTTPS then uses that login; `gh auth setup-git` is not required.
 
 ## Dependency Updates
 

@@ -49,5 +49,6 @@ nix profile remove gh
 "$activation/activate"
 [ -e "$HOME/.zshrc" ] || fail ".zshrc is missing"
 "$HOME/.nix-profile/bin/starship" --version > /dev/null || fail "starship is missing"
+git config --global test.writable true || fail "global Git configuration is not writable"
 
 echo "PASS"

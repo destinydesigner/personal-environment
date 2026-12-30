@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   runtime,
@@ -51,6 +52,20 @@
     settings = {
       init.defaultBranch = "main";
       user.useConfigOnly = true;
+      # The empty entry drops helpers from other config files.
+      credential."https://github.com".helper = [
+        ""
+        "!${pkgs.gh}/bin/gh auth git-credential"
+      ];
     };
   };
+
+  # gh writes its own path into ~/.gitconfig; a store path breaks after upgrades.
+  home.sessionVariables.GH_PATH = "${config.home.profileDirectory}/bin/gh";
+
+  # Without ~/.gitconfig, `git config --global` (and gh) would write to the
+  # read-only ~/.config/git/config managed above.
+  home.activation.ensureGitConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    [[ -e "$HOME/.gitconfig" ]] || run touch "$HOME/.gitconfig"
+  '';
 }
